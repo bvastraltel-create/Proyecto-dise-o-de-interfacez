@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrador | Control Financiero</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <h2>Asociación Civil</h2>
+          <span>Control Financiero</span>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="sidebar-section-label">Resumen</div>
+          <button type="button" class="nav-item active" data-tab="tab-balance">
+            Balance General
+          </button>
+
+          <div class="sidebar-section-label">Operaciones</div>
+          <button type="button" class="nav-item" data-tab="tab-cargos">
+            Generar Cargos
+          </button>
+          <button type="button" class="nav-item" data-tab="tab-abonos">
+            Registrar Abonos
+          </button>
+          <button type="button" class="nav-item" data-tab="tab-egresos">
+            Capturar Egresos
+          </button>
+
+          <div class="sidebar-section-label">Gestión y Auditoría</div>
+          <button type="button" class="nav-item" data-tab="tab-socios">
+            Padrón de Socios
+          </button>
+          <a href="corte-caja.html" class="nav-item">
+            Corte de Caja
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="adminNombre" class="user-badge">Administrador</div>
+        <button type="button" id="btnLogout" class="btn-danger-outline">Cerrar Sesión</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section id="tab-balance" class="tab-panel active">
+        <div class="page-title">
+          <h1>Balance Financiero Global</h1>
+          <p>Estado acumulado de ingresos recaudados, gastos operativos y fondo disponible en caja.</p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span>Total Histórico Recaudado</span>
+            <div id="kpiRecaudado" class="kpi-value text-success">$0.00</div>
+          </div>
+          <div class="kpi-card">
+            <span>Total Histórico Gastado</span>
+            <div id="kpiGastado" class="kpi-value text-danger">$0.00</div>
+          </div>
+          <div class="kpi-card">
+            <span>Fondo Disponible en Caja</span>
+            <div id="kpiDisponible" class="kpi-value text-primary">$0.00</div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>Cargos Pendientes y Parciales por Cobrar</h2>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Matrícula</th>
+                  <th>Socio</th>
+                  <th>Tipo</th>
+                  <th>Concepto</th>
+                  <th>Total</th>
+                  <th>Pagado</th>
+                  <th>Pendiente</th>
+                  <th>Estatus</th>
+                </tr>
+              </thead>
+              <tbody id="tablaCargosPendientes"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-cargos" class="tab-panel">
+        <div class="page-title">
+          <h1>Emisión de Cuotas y Cargos</h1>
+          <p>Asigna cuotas mensuales ordinarias o cargos extraordinarios a un socio o a todo el padrón.</p>
+        </div>
+
+        <div class="panel-card form-narrow">
+          <h2>Nuevo Cargo Financiero</h2>
+          <form id="formCargo">
+            <div class="form-group">
+              <label for="cargoSocio">Socio Destinatario</label>
+              <select id="cargoSocio" required></select>
+            </div>
+            <div class="form-group">
+              <label for="cargoTipo">Tipo de Cargo</label>
+              <select id="cargoTipo" required>
+                <option value="CUOTA_MENSUAL">Cuota Mensual Ordinaria</option>
+                <option value="EXTRAORDINARIO">Cargo Extraordinario</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cargoConcepto">Concepto</label>
+              <input type="text" id="cargoConcepto" placeholder="Ej. Cuota Ordinaria Abril 2026" required>
+            </div>
+            <div class="form-group">
+              <label for="cargoMonto">Monto Total ($)</label>
+              <input type="number" step="0.01" min="0.01" id="cargoMonto" required>
+            </div>
+            <button type="submit" class="btn btn-block">Asignar Cargo</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-abonos" class="tab-panel">
+        <div class="page-title">
+          <h1>Recepción de Pagos y Parcialidades</h1>
+          <p>Registra liquidaciones totales o abonos parciales con validación automática de saldo insoluto.</p>
+        </div>
+
+        <div class="panel-card form-narrow">
+          <h2>Registrar Recibo de Ingreso</h2>
+          <form id="formAbono">
+            <div class="form-group">
+              <label for="abonoCargo">Cargo Pendiente / Parcial</label>
+              <select id="abonoCargo" required></select>
+            </div>
+            <div class="form-group">
+              <label for="abonoMonto">Monto Abonado ($)</label>
+              <input type="number" step="0.01" min="0.01" id="abonoMonto" required>
+            </div>
+            <div class="form-group">
+              <label for="abonoMetodo">Método de Pago</label>
+              <select id="abonoMetodo" required>
+                <option value="EFECTIVO">Efectivo</option>
+                <option value="TRANSFERENCIA">Transferencia</option>
+                <option value="TARJETA">Tarjeta</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="abonoReferencia">Referencia</label>
+              <input type="text" id="abonoReferencia" placeholder="Ej. SPEI-12345 (Opcional)">
+            </div>
+            <button type="submit" class="btn btn-block">Registrar Abono</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-egresos" class="tab-panel">
+        <div class="page-title">
+          <h1>Control de Egresos Operativos</h1>
+          <p>Registra salidas de dinero y descuéntalas inmediatamente del fondo disponible en caja.</p>
+        </div>
+
+        <div class="panel-card form-narrow">
+          <h2>Registrar Gasto</h2>
+          <form id="formEgreso">
+            <div class="form-group">
+              <label for="egresoConcepto">Concepto del Gasto</label>
+              <input type="text" id="egresoConcepto" placeholder="Ej. Pago de energía eléctrica" required>
+            </div>
+            <div class="form-group">
+              <label for="egresoCategoria">Categoría</label>
+              <select id="egresoCategoria" required>
+                <option value="Servicios">Servicios</option>
+                <option value="Papelería">Papelería</option>
+                <option value="Mantenimiento">Mantenimiento</option>
+                <option value="Eventos">Eventos</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="egresoMonto">Monto ($)</label>
+              <input type="number" step="0.01" min="0.01" id="egresoMonto" required>
+            </div>
+            <div class="form-group">
+              <label for="egresoComprobante">Folio</label>
+              <input type="text" id="egresoComprobante" placeholder="Ej. FACT-2026-99">
+            </div>
+            <button type="submit" class="btn btn-block">Descontar Egreso</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-socios" class="tab-panel">
+        <div class="page-title">
+          <h1>Padrón de Miembros Activos</h1>
+          <p>Alta administrativa de nuevos socios con cifrado BCrypt y consulta de cuotas base.</p>
+        </div>
+
+        <div class="panel-card">
+          <h2>Alta de Nuevo Socio</h2>
+          <form id="formNuevoSocio" class="filter-bar">
+            <div class="form-group">
+              <label>Matrícula</label>
+              <input type="text" id="socioMatricula" placeholder="SOC-003" required>
+            </div>
+            <div class="form-group">
+              <label>Nombre Completo</label>
+              <input type="text" id="socioNombre" placeholder="Nombre y apellidos" required>
+            </div>
+            <div class="form-group">
+              <label>Correo Electrónico</label>
+              <input type="email" id="socioCorreo" placeholder="socio@correo.com" required>
+            </div>
+            <div class="form-group">
+              <label>Contraseña Inicial</label>
+              <input type="password" id="socioPass" required>
+            </div>
+            <div class="form-group">
+              <label>Cuota Mensual ($)</label>
+              <input type="number" step="0.01" id="socioCuota" value="500.00" required>
+            </div>
+            <button type="submit" class="btn">Guardar Socio</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h2>Miembros Registrados</h2>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Matrícula</th>
+                  <th>Nombre Completo</th>
+                  <th>Cuota Mensual Base</th>
+                </tr>
+              </thead>
+              <tbody id="tablaSocios"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

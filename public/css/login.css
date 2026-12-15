@@ -1,0 +1,9 @@
+.login-page {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+  background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+}
+.login-card { background: var(--surface); width: 100%; max-width: 420px; padding: 2.25rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+.login-header { text-align: center; margin-bottom: 1.75rem; }
+.login-header h1 { font-size: 1.5rem; color: var(--primary); margin-bottom: 0.4rem; }
+.login-header p { font-size: 0.9rem; color: var(--muted); }
+.alert-error { background: #fee2e2; color: var(--danger); padding: 0.75rem; border-radius: var(--radius); font-size: 0.875rem; margin-bottom: 1rem; display: none; }

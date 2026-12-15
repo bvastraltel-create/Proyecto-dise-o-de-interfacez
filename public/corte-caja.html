@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Corte de Caja | Control Financiero</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <h2>Asociación Civil</h2>
+          <span>Control Financiero</span>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="sidebar-section-label">Resumen</div>
+          <a href="admin-dashboard.html#tab-balance" class="nav-item">Balance General</a>
+
+          <div class="sidebar-section-label">Operaciones</div>
+          <a href="admin-dashboard.html#tab-cargos" class="nav-item">Generar Cargos</a>
+          <a href="admin-dashboard.html#tab-abonos" class="nav-item">Registrar Abonos</a>
+          <a href="admin-dashboard.html#tab-egresos" class="nav-item">Capturar Egresos</a>
+
+          <div class="sidebar-section-label">Gestión y Auditoría</div>
+          <a href="admin-dashboard.html#tab-socios" class="nav-item">Padrón de Socios</a>
+          <a href="corte-caja.html" class="nav-item active">Corte de Caja</a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-badge">Módulo de Auditoría</div>
+        <button type="button" id="btnLogout" class="btn-danger-outline">Cerrar Sesión</button>
+      </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="main-content">
+      <div class="page-title">
+        <h1>Corte de Caja por Rango de Fechas</h1>
+        <p>Arqueo financiero con saldo inicial acumulado, flujo neto del periodo y cierre en caja.</p>
+      </div>
+
+      <section class="panel-card">
+        <form id="formCorte" class="filter-bar">
+          <div class="form-group">
+            <label for="fechaInicio">Fecha Inicial</label>
+            <input type="date" id="fechaInicio" required>
+          </div>
+          <div class="form-group">
+            <label for="fechaFin">Fecha Final</label>
+            <input type="date" id="fechaFin" required>
+          </div>
+          <button type="submit" class="btn">Generar Corte</button>
+          <button type="button" class="btn btn-secondary" onclick="window.print()">Imprimir / PDF</button>
+          <button type="button" id="btnCsv" class="btn btn-secondary">Exportar CSV</button>
+        </form>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><span>Saldo Inicial Acumulado</span><div id="corteInicial" class="kpi-value">$0.00</div></div>
+          <div class="kpi-card"><span>Total Ingresos del Periodo</span><div id="corteIngresos" class="kpi-value text-success">$0.00</div></div>
+          <div class="kpi-card"><span>Total Egresos del Periodo</span><div id="corteEgresos" class="kpi-value text-danger">$0.00</div></div>
+          <div class="kpi-card"><span>Saldo Final (Flujo Neto: <b id="corteNeto">$0.00</b>)</span><div id="corteFinal" class="kpi-value text-primary">$0.00</div></div>
+        </div>
+      </section>
+
+      <section class="modules-grid">
+        <div class="panel-card">
+          <h2>Ingresos del Periodo</h2>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>Fecha</th><th>Socio</th><th>Concepto</th><th>Método</th><th>Monto</th></tr></thead>
+              <tbody id="tablaIngresos"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>Egresos del Periodo</h2>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>Fecha</th><th>Categoría</th><th>Concepto</th><th>Comprobante</th><th>Monto</th></tr></thead>
+              <tbody id="tablaEgresos"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/corte.js"></script>
+</body>
+</html>
