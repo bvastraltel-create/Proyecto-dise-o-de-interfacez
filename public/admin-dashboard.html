@@ -129,12 +129,16 @@
       <section id="tab-abonos" class="tab-panel">
         <div class="page-title">
           <h1>Recepción de Pagos y Parcialidades</h1>
-          <p>Registra liquidaciones totales o abonos parciales con validación automática de saldo insoluto.</p>
+          <p>Selecciona al socio y el cargo pendiente para registrar una liquidación o abono</p>
         </div>
 
         <div class="panel-card form-narrow">
           <h2>Registrar Recibo de Ingreso</h2>
           <form id="formAbono">
+            <div class="form-group">
+              <label for="abonoSocio">Socio que realiza el pago</label>
+              <select id="abonoSocio" required></select>
+            </div>
             <div class="form-group">
               <label for="abonoCargo">Cargo Pendiente / Parcial</label>
               <select id="abonoCargo" required></select>

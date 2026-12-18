@@ -27,6 +27,25 @@ if (window.location.hash) {
 }
 
 const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+let todosLosCargosPendientes = [];
+
+function filtrarCargosPorSocio() {
+  const idSocioSeleccionado = Number(document.getElementById('abonoSocio').value);
+  const selCargo = document.getElementById('abonoCargo');
+  const cargosDelSocio = todosLosCargosPendientes.filter(c => Number(c.id_usuario) === idSocioSeleccionado);
+
+  if (cargosDelSocio.length === 0) {
+    selCargo.innerHTML = '<option value="">-- Este socio no tiene adeudos pendientes --</option>';
+    selCargo.disabled = true;
+  } else {
+    selCargo.disabled = false;
+    selCargo.innerHTML = cargosDelSocio.map(c =>
+      `<option value="${c.id_cargo}">${c.concepto} (Saldo pendiente: $${Number(c.saldo_pendiente).toFixed(2)})</option>`
+    ).join('');
+  }
+}
+
+document.getElementById('abonoSocio').addEventListener('change', filtrarCargosPorSocio);
 
 async function cargarDatos() {
   const res = await fetch('/api/admin/resumen', { headers });
@@ -37,9 +56,10 @@ async function cargarDatos() {
   document.getElementById('kpiGastado').textContent = `$${Number(data.balance.total_gastado).toFixed(2)}`;
   document.getElementById('kpiDisponible').textContent = `$${Number(data.balance.fondo_disponible).toFixed(2)}`;
 
-  const selSocio = document.getElementById('cargoSocio');
-  selSocio.innerHTML = '<option value="ALL">-- Todo el Padrón Activo --</option>' +
-    data.socios.map(s => `<option value="${s.id_usuario}">${s.numero_socio} - ${s.nombre_completo}</option>`).join('');
+  const opcionesSocios = data.socios.map(s => `<option value="${s.id_usuario}">${s.numero_socio} - ${s.nombre_completo}</option>`).join('');
+
+  document.getElementById('cargoSocio').innerHTML = '<option value="ALL">-- Todo el Padrón Activo --</option>' + opcionesSocios;
+  document.getElementById('abonoSocio').innerHTML = opcionesSocios;
 
   document.getElementById('tablaSocios').innerHTML = data.socios.map(s => `
     <tr>
@@ -49,12 +69,10 @@ async function cargarDatos() {
     </tr>
   `).join('');
 
-  const selCargo = document.getElementById('abonoCargo');
-  selCargo.innerHTML = data.cargosPendientes.map(c =>
-    `<option value="${c.id_cargo}" data-usuario="${c.id_usuario}">[${c.numero_socio}] ${c.concepto} (Saldo: $${Number(c.saldo_pendiente).toFixed(2)})</option>`
-  ).join('');
+  todosLosCargosPendientes = data.cargosPendientes;
+  filtrarCargosPorSocio();
 
-  document.getElementById('tablaCargosPendientes').innerHTML = data.cargosPendientes.map(c => `
+  document.getElementById('tablaCargosPendientes').innerHTML = todosLosCargosPendientes.map(c => `
     <tr>
       <td>${c.numero_socio}</td>
       <td>${c.nombre_completo}</td>
@@ -86,13 +104,14 @@ document.getElementById('formCargo').addEventListener('submit', async (e) => {
 
 document.getElementById('formAbono').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const select = document.getElementById('abonoCargo');
-  const option = select.options[select.selectedIndex];
+  const idCargo = document.getElementById('abonoCargo').value;
+  if (!idCargo) return alert('El socio seleccionado no tiene cargos pendientes por abonar.');
+
   const res = await fetch('/api/admin/pagos', {
     method: 'POST', headers,
     body: JSON.stringify({
-      id_usuario: option.dataset.usuario,
-      id_cargo: select.value,
+      id_usuario: document.getElementById('abonoSocio').value,
+      id_cargo: idCargo,
       monto_abonado: document.getElementById('abonoMonto').value,
       metodo_pago: document.getElementById('abonoMetodo').value,
       referencia: document.getElementById('abonoReferencia').value
